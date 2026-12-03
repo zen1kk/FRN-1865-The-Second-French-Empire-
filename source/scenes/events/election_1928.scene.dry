@@ -198,7 +198,7 @@ data = [
         "id": "kpd",
         "legend": "KPD",
         "name": "KPD",
-        "seats": Math.round(Q.kpd_r*5),
+        "share": Math.round(Q.kpd_r),
     }
 ];
 if (Q.sapd_formed && Q.sapd_r) {
@@ -206,7 +206,7 @@ if (Q.sapd_formed && Q.sapd_r) {
             "id": "sapd",
             "legend": "SAPD",
             "name": "SAPD",
-            "seats": Math.round(Q.sapd_r*5),
+            "share": Math.round(Q.sapd_r),
             });
 }
 
@@ -214,7 +214,7 @@ data.push({
         "id": "spd",
         "legend": "SPD",
         "name": "SPD",
-        "seats": Math.round(Q.spd_r*5),
+        "share": Math.round(Q.spd_r),
 });
 
 if (Q.srpd_formed && Q.srpd_r) {
@@ -222,7 +222,7 @@ if (Q.srpd_formed && Q.srpd_r) {
             "id": "srpd",
             "legend": "SRPD",
             "name": "SRPD",
-            "seats": Math.round(Q.srpd_r*5),
+            "share": Math.round(Q.srpd_r),
             });
 }
 data = data.concat([
@@ -230,46 +230,78 @@ data = data.concat([
         "id": "ddp",
         "legend": Q.ddp_name,
         "name": Q.ddp_name,
-        "seats": Math.round(Q.ddp_r*5),
+        "share": Math.round(Q.ddp_r),
     },
     {
         "id": "z",
         "legend": "Center",
         "name": "Center",
-        "seats": Math.round((Q.z_r - 3)*5),
+        "share": Math.round((Q.z_r - 3)),
     },
     {
         "id": "bvp",
         "legend": "BVP",
         "name": "BVP",
-        "seats": Math.round(3*5),
+        "share": Math.round(3),
     },
     {
         "id": "dvp",
         "legend": "DVP",
         "name": "DVP",
-        "seats": Math.round(Q.dvp_r*5),
+        "share": Math.round(Q.dvp_r),
     },
     {
         "id": "other",
         "legend": "Other",
         "name": "Other",
-        "seats": Math.round(Q.other_r*5),
+        "share": Math.round(Q.other_r),
     },
     {
         "id": "dnvp",
         "legend": "DNVP",
         "name": "DNVP",
-        "seats": Math.round(Q.dnvp_r*5),
+        "share": Math.round(Q.dnvp_r),
     },
     {
         "id": "nsdap",
         "legend": "NSDAP",
         "name": "NSDAP",
-        "seats": Math.round(Q.nsdap_r*5),
+        "share": Math.round(Q.nsdap_r),
     },
 ]);
 
+// Allocate exactly 283 seats using the largest-remainder method.
+var totalShare = 0;
+
+data.forEach(function(p) {
+    p.share = Math.max(0, Number(p.share) || 0);
+    totalShare += p.share;
+});
+
+if (totalShare > 0) {
+    var remainingSeats = 283;
+
+    data.forEach(function(p) {
+        var exactSeats = (p.share / totalShare) * 283;
+
+        p.seats = Math.floor(exactSeats);
+        p.remainder = exactSeats - p.seats;
+        remainingSeats -= p.seats;
+    });
+
+    var rankedParties = data.slice().sort(function(a, b) {
+        return b.remainder - a.remainder;
+    });
+
+    for (var i = 0; i < remainingSeats; i++) {
+        rankedParties[i].seats += 1;
+    }
+
+    data.forEach(function(p) {
+        delete p.share;
+        delete p.remainder;
+    });
+}
 if (window && d3) {
     var width = 500; 
     var height = 500;
