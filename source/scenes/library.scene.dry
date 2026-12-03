@@ -421,30 +421,30 @@ data.forEach(function(p) {
     totalShare += p.share;
 });
 
-var remainingSeats = 283;
+if (totalShare > 0) {
+    var remainingSeats = 283;
 
-data.forEach(function(p) {
-    var exactSeats = totalShare > 0
-        ? (p.share / totalShare) * 283
-        : 0;
+    data.forEach(function(p) {
+        var exactSeats = (p.share / totalShare) * 283;
 
-    p.seats = Math.floor(exactSeats);
-    p.remainder = exactSeats - p.seats;
-    remainingSeats -= p.seats;
-});
+        p.seats = Math.floor(exactSeats);
+        p.remainder = exactSeats - p.seats;
+        remainingSeats -= p.seats;
+    });
 
-var rankedParties = data.slice().sort(function(a, b) {
-    return b.remainder - a.remainder;
-});
+    var rankedParties = data.slice().sort(function(a, b) {
+        return b.remainder - a.remainder;
+    });
 
-for (var i = 0; i < remainingSeats; i++) {
-    rankedParties[i].seats += 1;
+    for (var i = 0; i < remainingSeats; i++) {
+        rankedParties[i].seats += 1;
+    }
+
+    data.forEach(function(p) {
+        delete p.share;
+        delete p.remainder;
+    });
 }
-
-data.forEach(function(p) {
-    delete p.share;
-    delete p.remainder;
-});
 if (d3 && window) {
     // get screen width
     var width = 500;
